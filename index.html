@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Pertemuan ke-4 M-Commerce</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #0d2044;
+    --navy-light: #153060;
+    --cyan: #00d4ff;
+    --cyan-dim: #007fa8;
+    --orange: #ff6b00;
+    --orange-light: #ff8c35;
+    --white: #f0f4ff;
+    --muted: #8899bb;
+    --card-bg: rgba(13, 32, 68, 0.85);
+    --border: rgba(0, 212, 255, 0.2);
+    --success: #00e676;
+    --error: #ff4444;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,212,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(255,107,0,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(0,212,255,0.03) 50px),
+      repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(0,212,255,0.03) 50px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  /* ───── HEADER ───── */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--cyan-dim), var(--navy-light));
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 50px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    background: linear-gradient(135deg, var(--white) 30%, var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan-dim), var(--orange), transparent);
+    margin: 24px 0;
+    opacity: 0.5;
+  }
+
+  /* ───── CARD ───── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    backdrop-filter: blur(12px);
+    margin-bottom: 24px;
+  }
+
+  /* ───── IDENTITY FORM ───── */
+  #identity-screen .form-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--cyan);
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    background: var(--orange);
+    border-radius: 2px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .field input, .field select {
+    width: 100%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+  }
+  .field input::placeholder { color: var(--muted); }
+
+  .info-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 20px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--orange-light); }
+
+  /* ───── BLOCKED SCREEN ───── */
+  #blocked-screen { display: none; text-align: center; padding: 60px 20px; }
+  .blocked-icon { font-size: 4rem; margin-bottom: 16px; }
+  #blocked-screen h2 { color: var(--orange); font-size: 1.5rem; margin-bottom: 12px; }
+  #blocked-screen p { color: var(--muted); line-height: 1.7; }
+
+  /* ───── QUIZ ───── */
+  #quiz-screen { display: none; }
+
+  .progress-wrap {
+    margin-bottom: 24px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--orange));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+
+  .question-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--orange);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: all .2s;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--white);
+    text-align: left;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--cyan-dim);
+    background: rgba(0,212,255,0.07);
+    transform: translateX(4px);
+  }
+  .option .opt-key {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all .2s;
+  }
+  .option.selected { border-color: var(--cyan); background: rgba(0,212,255,0.1); }
+  .option.selected .opt-key { background: var(--cyan); color: var(--navy); border-color: var(--cyan); }
+  .option.correct { border-color: var(--success); background: rgba(0,230,118,0.1); }
+  .option.correct .opt-key { background: var(--success); color: var(--navy); border-color: var(--success); }
+  .option.wrong { border-color: var(--error); background: rgba(255,68,68,0.08); }
+  .option.wrong .opt-key { background: var(--error); color: var(--white); border-color: var(--error); }
+  .option.locked { cursor: default; }
+
+  .feedback-msg {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback-msg.correct { background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.25); color: #7fffc4; }
+  .feedback-msg.wrong { background: rgba(255,68,68,0.1); border: 1px solid rgba(255,68,68,0.25); color: #ffaaaa; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+    gap: 12px;
+  }
+
+  /* ───── BUTTONS ───── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: all .2s;
+  }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan-dim), #005f7f);
+    color: var(--white);
+    border: 1px solid var(--cyan-dim);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.2); transform: translateY(-1px); }
+  .btn-orange {
+    background: linear-gradient(135deg, var(--orange), #cc4400);
+    color: var(--white);
+    border: 1px solid var(--orange);
+  }
+  .btn-orange:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--cyan-dim); color: var(--white); }
+  .btn-success {
+    background: linear-gradient(135deg, #00b359, #007a3d);
+    color: var(--white);
+    border: 1px solid #00b359;
+  }
+  .btn-success:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+  /* ───── RESULT ───── */
+  #result-screen { display: none; text-align: center; }
+  .score-ring {
+    position: relative;
+    width: 160px; height: 160px;
+    margin: 0 auto 28px;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-score {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .ring-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .result-grade {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .result-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 10px;
+  }
+  .stat-val {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-val.green { color: var(--success); }
+  .stat-val.red { color: var(--error); }
+  .stat-val.cyan { color: var(--cyan); }
+  .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .result-identity {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    text-align: left;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+  .result-identity strong { color: var(--white); }
+
+  /* Review section */
+  .review-toggle {
+    color: var(--cyan);
+    cursor: pointer;
+    font-size: 0.88rem;
+    text-decoration: underline;
+    margin-bottom: 20px;
+    display: inline-block;
+  }
+  #review-section { display: none; text-align: left; }
+  .review-item {
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 3px solid transparent;
+    font-size: 0.87rem;
+  }
+  .review-item.r-correct { border-left-color: var(--success); }
+  .review-item.r-wrong { border-left-color: var(--error); }
+  .review-item .r-q { font-weight: 600; color: var(--white); margin-bottom: 8px; line-height: 1.5; }
+  .review-item .r-ans { color: var(--muted); }
+  .review-item .r-ans span { font-weight: 600; }
+  .r-correct-ans { color: var(--success); }
+  .r-wrong-ans { color: var(--error); }
+
+  @media (max-width: 540px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .result-stats { grid-template-columns: 1fr 1fr; }
+    .nav-row { flex-wrap: wrap; }
+    .card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">Universitas Bina Sarana Informatika</div>
+    <h1>Arsitektur Mobile Web<br>untuk M-Commerce</h1>
+    <p>Pertemuan ke-4 &nbsp;·&nbsp; Mata Kuliah Mobile Commerce</p>
+    <div class="divider"></div>
+  </div>
+
+  <!-- BLOCKED SCREEN -->
+  <div id="blocked-screen" class="card">
+    <div class="blocked-icon">🔒</div>
+    <h2>Kuis Sudah Dikerjakan</h2>
+    <p>Anda hanya diperbolehkan mengerjakan kuis ini <strong>satu kali</strong>.<br>
+    Hasil kuis Anda telah tersimpan. Silakan hubungi dosen jika ada kendala.</p>
+  </div>
+
+  <!-- IDENTITY SCREEN -->
+  <div id="identity-screen">
+    <div class="card">
+      <div class="form-title">Identitas Peserta</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Nama Lengkap</label>
+          <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap Anda">
+        </div>
+        <div class="field">
+          <label>NIM</label>
+          <input type="text" id="inp-nim" placeholder="Contoh: 12345678">
+        </div>
+        <div class="field">
+          <label>Kelas</label>
+          <input type="text" id="inp-kelas" placeholder="Contoh: 17.4A.04">
+        </div>
+        <div class="field full">
+          <label>Tanggal Kuis</label>
+          <input type="date" id="inp-tanggal">
+        </div>
+      </div>
+      <div class="info-box">
+        ⚠️ <strong>Perhatian:</strong> Kuis ini hanya dapat dikerjakan <strong>1 kali</strong> per perangkat.
+        Pastikan identitas Anda benar sebelum memulai. Setelah selesai, hasil dapat diunduh dalam format PDF.
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn btn-orange" onclick="startQuiz()" style="padding:14px 40px;font-size:1rem;">
+        🚀 Mulai Kuis (30 Soal)
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="prog-text">Soal 1 dari 30</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="question-number" id="q-number">SOAL 01</div>
+      <div class="question-text" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="feedback-msg" id="feedback"></div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="btn-prev" onclick="prevQ()">← Sebelumnya</button>
+        <button class="btn btn-primary" id="btn-answer" onclick="confirmAnswer()" disabled>Konfirmasi Jawaban</button>
+        <button class="btn btn-orange" id="btn-next" onclick="nextQ()" style="display:none">Selanjutnya →</button>
+        <button class="btn btn-success" id="btn-finish" onclick="finishQuiz()" style="display:none">Selesai & Lihat Hasil ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="card">
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="12"/>
+          <circle cx="80" cy="80" r="68" fill="none" stroke="url(#rg)" stroke-width="12"
+            stroke-linecap="round" id="ring-circle"
+            stroke-dasharray="427" stroke-dashoffset="427"/>
+          <defs>
+            <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#ff6b00"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-score" id="r-score">0</div>
+          <div class="ring-label">Nilai</div>
+        </div>
+      </div>
+      <div class="result-grade" id="r-grade"></div>
+      <div class="result-desc" id="r-desc"></div>
+      <div class="result-stats">
+        <div class="stat-card"><div class="stat-val green" id="r-benar">0</div><div class="stat-lbl">Benar</div></div>
+        <div class="stat-card"><div class="stat-val red" id="r-salah">0</div><div class="stat-lbl">Salah</div></div>
+        <div class="stat-card"><div class="stat-val cyan" id="r-pct">0%</div><div class="stat-lbl">Persentase</div></div>
+      </div>
+      <div class="result-identity" id="r-identity"></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+        <button class="btn btn-orange" onclick="downloadPDF()">📥 Unduh Hasil PDF</button>
+      </div>
+      <div style="text-align:center;">
+        <span class="review-toggle" onclick="toggleReview()">📋 Lihat Pembahasan Jawaban</span>
+      </div>
+      <div id="review-section"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── QUESTIONS ───────────────────────────────────────────────────────────────
+const questions = [
+  {
+    q: "Apa definisi yang paling tepat dari Markup Language?",
+    opts: ["Bahasa pemrograman yang dieksekusi oleh server","Sistem penulisan tag untuk menentukan struktur dan format dokumen","Bahasa scripting untuk manipulasi DOM","Framework untuk membangun antarmuka pengguna"],
+    ans: 1
+  },
+  {
+    q: "Bahasa markup mana yang digunakan pada era WAP dan feature phone lama (era keterbatasan)?",
+    opts: ["HTML","XHTML","WML (Wireless Markup Language)","HTML5"],
+    ans: 2
+  },
+  {
+    q: "Berapa persen konsumen yang mencari informasi brand melalui perangkat mobile berdasarkan data dalam materi?",
+    opts: ["38%","51%","70%","89%"],
+    ans: 1
+  },
+  {
+    q: "Berapa persen pengunjung yang langsung keluar (exit) jika layout web tidak menarik?",
+    opts: ["51%","70%","38%","84,6%"],
+    ans: 2
+  },
+  {
+    q: "Berapa persen bisnis online yang gagal akibat fungsi web yang tidak berjalan baik?",
+    opts: ["38%","51%","84,6%","70%"],
+    ans: 3
+  },
+  {
+    q: "Status HTML5 dalam Matriks Diagnostik Bahasa Markup adalah...",
+    opts: ["Historis (Feature phone)","Pembelajaran Evolusi web","Sangat Aktif","Standar Utama (PWA, E-Commerce)"],
+    ans: 3
+  },
+  {
+    q: "Dalam evolusi bahasa markup, urutan yang benar dari awal hingga modern adalah...",
+    opts: ["HTML → WML → XHTML → HTML5","WML → HTML → XHTML → HTML5/CSS3","XHTML → WML → HTML → HTML5","HTML5 → XHTML → HTML → WML"],
+    ans: 1
+  },
+  {
+    q: "Apa fungsi tag <meta name='viewport' content='width=device-width, initial-scale=1.0'> pada halaman mobile?",
+    opts: ["Mengatur ukuran font halaman","Menyesuaikan tampilan secara otomatis ke lebar layar perangkat","Memblokir zoom oleh pengguna","Mengaktifkan fitur PWA"],
+    ans: 1
+  },
+  {
+    q: "Breakpoint Zona Smartphone pada RWD berdasarkan materi ini adalah...",
+    opts: ["768px – 991px","992px ke atas","320px – 767px","480px – 768px"],
+    ans: 2
+  },
+  {
+    q: "Breakpoint Zona Tablet pada RWD adalah...",
+    opts: ["320px – 767px","768px – 991px","992px – 1199px","600px – 800px"],
+    ans: 1
+  },
+  {
+    q: "Apa mekanisme utama Responsive Web Design (RWD) dalam menyesuaikan tampilan?",
+    opts: ["Subdomain terpisah untuk setiap perangkat","Server routing berdasarkan user-agent","CSS Media Queries agar tampilan otomatis menyesuaikan ukuran layar","JavaScript yang mendeteksi resolusi layar"],
+    ans: 2
+  },
+  {
+    q: "Manakah yang BUKAN merupakan keunggulan Responsive Web Design (RWD) dibanding Mobile-Specific Website?",
+    opts: ["Bagus untuk SEO","Efisiensi waktu dan biaya kelola","Performa bisa sangat optimal di semua kondisi","Satu URL untuk semua perangkat"],
+    ans: 2
+  },
+  {
+    q: "Mobile-Specific Website menggunakan sistem subdomain. Contoh yang benar adalah...",
+    opts: ["www.domain.com/mobile","mobile.domain.com/index","m.domain.com","domain.mobile.com"],
+    ans: 2
+  },
+  {
+    q: "Apa yang dimaksud dengan Google Mobile-First Indexing?",
+    opts: ["Google hanya mengindeks halaman mobile","Algoritma yang mengutamakan pencarian mobile untuk meningkatkan peringkat SEO","Google memberi prioritas iklan mobile","Konten mobile diberi peringkat lebih tinggi dari desktop"],
+    ans: 1
+  },
+  {
+    q: "Dalam Psikologi Warna untuk M-Commerce, warna BIRU melambangkan...",
+    opts: ["Energi dan Urgensi","Optimisme dan Call-to-Action","Kepercayaan dan Ketulusan (Fintech/Tech)","Kekuatan dan Kemewahan"],
+    ans: 2
+  },
+  {
+    q: "Warna apa yang paling tepat untuk tombol konversi (Call-to-Action) dalam M-Commerce?",
+    opts: ["Biru","Merah","Hitam","Kuning/Oranye"],
+    ans: 3
+  },
+  {
+    q: "Apa perbedaan utama antara UX dan UI dalam konteks M-Commerce?",
+    opts: ["UX = Visual & Emosi, UI = Logika & Riset","UX = Logika & Riset, UI = Visual & Emosi","UX = Frontend, UI = Backend","UX = Warna, UI = Layout"],
+    ans: 1
+  },
+  {
+    q: "Fitur utama HTML5 yang memungkinkan memutar video/audio tanpa plugin tambahan adalah...",
+    opts: ["Semantic Tags","Responsive Support","Multimedia Tanpa Plugin","Progressive Web App"],
+    ans: 2
+  },
+  {
+    q: "HTML5 menjadi dasar dari Progressive Web App (PWA) karena...",
+    opts: ["Sintaksnya sangat ketat berbasis XML","Mendukung aplikasi web yang terasa seperti aplikasi native","Menggunakan subdomain terpisah","Hanya berjalan di browser Chrome"],
+    ans: 1
+  },
+  {
+    q: "Dalam 'Anatomi Etalase Mobile-Friendly', CSS untuk gambar responsif yang benar adalah...",
+    opts: ["img { width: 100%; height: 100%; }","img { max-width: 100%; height: auto; }","img { display: block; width: fixed; }","img { overflow: hidden; max-height: 100%; }"],
+    ans: 1
+  },
+  {
+    q: "Ukuran font minimal yang direkomendasikan agar teks terbaca tanpa zoom di mobile adalah...",
+    opts: ["10px","12px","16px","20px"],
+    ans: 2
+  },
+  {
+    q: "Padding minimum yang direkomendasikan untuk tombol agar mudah disentuh (tap target) adalah...",
+    opts: ["4px 8px","8px 12px","12px 20px","20px 40px"],
+    ans: 2
+  },
+  {
+    q: "Apa yang dimaksud dengan 'scroll horizontal' sebagai masalah dalam desain mobile?",
+    opts: ["Pengguna harus menggeser halaman ke atas-bawah","Pengguna harus menggeser halaman ke kiri-kanan, merusak pengalaman","Layout bergerak saat di-tap","Gambar tidak terbaca di layar kecil"],
+    ans: 1
+  },
+  {
+    q: "Dalam Checklist Inspeksi Mobile-Friendly, 'Keterbacaan Tanpa Zoom' artinya...",
+    opts: ["Gambar tidak terpotong","Pengguna tidak boleh harus melakukan pinch-to-zoom untuk membaca teks","Layout tidak ada scroll horizontal","Kecepatan loading optimal"],
+    ans: 1
+  },
+  {
+    q: "Tool PALING POPULER untuk menguji responsivitas web langsung dari browser adalah...",
+    opts: ["Responsively App","Opera Mini","Chrome DevTools (F12)","Pengujian di perangkat nyata"],
+    ans: 2
+  },
+  {
+    q: "Dalam Ekosistem Web Framework, Bootstrap dan Semantic UI merupakan contoh dari...",
+    opts: ["PHP Framework (Backend Logic)","CSS Framework (Styling & Responsiveness)","JS Framework (Interactivity)","Database Framework"],
+    ans: 1
+  },
+  {
+    q: "Laravel dan CodeIgniter (CI) adalah contoh framework dari kategori...",
+    opts: ["CSS Framework","JS Framework","PHP Framework (Backend Logic)","Mobile Framework"],
+    ans: 2
+  },
+  {
+    q: "Kelebihan RWD dari sisi SEO dibandingkan Mobile-Specific Website adalah...",
+    opts: ["Performa lebih cepat di semua jaringan","Konten dapat sangat berbeda dari versi desktop","SEO sangat baik karena terpusat (satu URL)","Biaya pengembangan lebih murah"],
+    ans: 2
+  },
+  {
+    q: "Pendekatan yang digunakan Mobile-Specific Website ketika membangun untuk mobile adalah...",
+    opts: ["CSS Media Queries","Progressive Enhancement vs Graceful Degradation","Service Worker & Cache API","Server-Side Rendering (SSR)"],
+    ans: 1
+  },
+  {
+    q: "Berdasarkan kesimpulan materi, ekosistem e-commerce yang menguntungkan lahir dari...",
+    opts: ["Desain visual yang mewah dan mahal","Eksekusi teknis yang terstruktur mulai dari penulisan tag pertama hingga uji perangkat terakhir","Penggunaan framework terbaru","Banyaknya fitur yang ditawarkan kepada pengguna"],
+    ans: 1
+  }
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentQ = 0;
+let answers = new Array(questions.length).fill(null);
+let confirmed = new Array(questions.length).fill(false);
+let identity = {};
+let quizDone = false;
+
+const STORAGE_KEY = 'bsi_mcommerce_quiz_done';
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.onload = function() {
+  // Set today's date
+  document.getElementById('inp-tanggal').value = new Date().toISOString().split('T')[0];
+
+  if (localStorage.getItem(STORAGE_KEY)) {
+    document.getElementById('identity-screen').style.display = 'none';
+    document.getElementById('blocked-screen').style.display = 'block';
+  }
+};
+
+// ─── START QUIZ ───────────────────────────────────────────────────────────────
+function startQuiz() {
+  const nama = document.getElementById('inp-nama').value.trim();
+  const nim = document.getElementById('inp-nim').value.trim();
+  const kelas = document.getElementById('inp-kelas').value.trim();
+  const tgl = document.getElementById('inp-tanggal').value;
+
+  if (!nama || !nim || !kelas || !tgl) {
+    alert('⚠️ Harap lengkapi semua data identitas sebelum memulai kuis!');
+    return;
+  }
+
+  identity = { nama, nim, kelas, tanggal: formatDate(tgl) };
+  document.getElementById('identity-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+// ─── RENDER QUESTION ──────────────────────────────────────────────────────────
+function renderQuestion() {
+  const q = questions[currentQ];
+  const idx = currentQ;
+
+  document.getElementById('q-number').textContent = `SOAL ${String(idx+1).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  // Progress
+  const pct = Math.round(((idx) / questions.length) * 100);
+  document.getElementById('prog-text').textContent = `Soal ${idx+1} dari ${questions.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+
+  // Options
+  const optEl = document.getElementById('q-options');
+  optEl.innerHTML = '';
+  const keys = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[idx] === i ? ' selected' : '') + (confirmed[idx] ? ' locked' : '');
+    div.innerHTML = `<span class="opt-key">${keys[i]}</span><span>${opt}</span>`;
+    if (!confirmed[idx]) {
+      div.onclick = () => selectOption(i);
+    }
+    optEl.appendChild(div);
+  });
+
+  // If already confirmed, show result colors
+  if (confirmed[idx]) {
+    showConfirmedState(idx);
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none';
+  if (confirmed[idx]) {
+    const correct = answers[idx] === q.ans;
+    fb.className = 'feedback-msg ' + (correct ? 'correct' : 'wrong');
+    fb.textContent = correct
+      ? '✅ Jawaban Anda benar! Hebat!'
+      : `❌ Jawaban kurang tepat. Jawaban yang benar adalah: ${keys[q.ans]}. ${q.opts[q.ans]}`;
+    fb.style.display = 'block';
+  }
+
+  // Buttons
+  document.getElementById('btn-prev').disabled = idx === 0;
+  const btnAns = document.getElementById('btn-answer');
+  const btnNext = document.getElementById('btn-next');
+  const btnFinish = document.getElementById('btn-finish');
+
+  if (confirmed[idx]) {
+    btnAns.style.display = 'none';
+    if (idx < questions.length - 1) {
+      btnNext.style.display = 'inline-flex';
+      btnFinish.style.display = 'none';
+    } else {
+      btnNext.style.display = 'none';
+      btnFinish.style.display = 'inline-flex';
+    }
+  } else {
+    btnAns.style.display = 'inline-flex';
+    btnAns.disabled = answers[idx] === null;
+    btnNext.style.display = 'none';
+    btnFinish.style.display = 'none';
+  }
+}
+
+function selectOption(i) {
+  if (confirmed[currentQ]) return;
+  answers[currentQ] = i;
+  document.getElementById('btn-answer').disabled = false;
+  renderQuestion();
+}
+
+function confirmAnswer() {
+  if (answers[currentQ] === null) return;
+  confirmed[currentQ] = true;
+  renderQuestion();
+}
+
+function showConfirmedState(idx) {
+  const q = questions[idx];
+  const divs = document.querySelectorAll('.option');
+  divs.forEach((div, i) => {
+    if (i === q.ans) div.classList.add('correct');
+    else if (i === answers[idx] && answers[idx] !== q.ans) div.classList.add('wrong');
+  });
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+function nextQ() {
+  if (currentQ < questions.length - 1) { currentQ++; renderQuestion(); }
+}
+
+// ─── FINISH QUIZ ──────────────────────────────────────────────────────────────
+function finishQuiz() {
+  // Check all answered
+  const unanswered = confirmed.filter(c => !c).length;
+  if (unanswered > 0) {
+    if (!confirm(`Masih ada ${unanswered} soal yang belum dikonfirmasi. Lanjutkan?`)) return;
+  }
+
+  // Mark quiz as done
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ identity, timestamp: new Date().toISOString() }));
+  quizDone = true;
+
+  // Compute score
+  let benar = 0;
+  answers.forEach((a, i) => { if (a === questions[i].ans) benar++; });
+  const salah = questions.length - benar;
+  const nilai = Math.round((benar / questions.length) * 100);
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  // Ring animation
+  const circle = document.getElementById('ring-circle');
+  const circumference = 427;
+  const offset = circumference - (nilai / 100) * circumference;
+  setTimeout(() => { circle.style.transition = 'stroke-dashoffset 1.2s ease'; circle.style.strokeDashoffset = offset; }, 100);
+
+  document.getElementById('r-score').textContent = nilai;
+  document.getElementById('r-benar').textContent = benar;
+  document.getElementById('r-salah').textContent = salah;
+  document.getElementById('r-pct').textContent = nilai + '%';
+
+  let grade, desc, color;
+  if (nilai >= 90) { grade = 'A — Sangat Memuaskan'; desc = 'Luar biasa! Penguasaan materi Anda sangat baik.'; color = '#00e676'; }
+  else if (nilai >= 80) { grade = 'B — Baik'; desc = 'Pemahaman Anda terhadap materi sudah baik.'; color = '#00d4ff'; }
+  else if (nilai >= 70) { grade = 'C — Cukup'; desc = 'Cukup baik, namun masih perlu diperdalam.'; color = '#ffd600'; }
+  else if (nilai >= 60) { grade = 'D — Kurang'; desc = 'Perlu lebih banyak belajar materi ini.'; color = '#ff9800'; }
+  else { grade = 'E — Tidak Lulus'; desc = 'Pelajari kembali seluruh materi pertemuan ini.'; color = '#ff4444'; }
+
+  const gradeEl = document.getElementById('r-grade');
+  gradeEl.textContent = grade;
+  gradeEl.style.color = color;
+  document.getElementById('r-desc').textContent = desc;
+
+  document.getElementById('r-identity').innerHTML = `
+    <strong>Nama:</strong> ${identity.nama}<br>
+    <strong>NIM:</strong> ${identity.nim}<br>
+    <strong>Kelas:</strong> ${identity.kelas}<br>
+    <strong>Tanggal:</strong> ${identity.tanggal}<br>
+    <strong>Mata Kuliah:</strong> Mobile Commerce — Pertemuan 4
+  `;
+
+  // Build review
+  buildReview(benar);
+}
+
+function buildReview(benar) {
+  const rev = document.getElementById('review-section');
+  const keys = ['A','B','C','D'];
+  rev.innerHTML = `<div class="divider" style="margin:20px 0"></div><h3 style="margin-bottom:16px;font-size:1rem;color:var(--cyan)">Pembahasan Jawaban (${benar}/${questions.length} Benar)</h3>`;
+  questions.forEach((q, i) => {
+    const isCorrect = answers[i] === q.ans;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isCorrect ? 'r-correct' : 'r-wrong');
+    div.innerHTML = `
+      <div class="r-q">${i+1}. ${q.q}</div>
+      <div class="r-ans">
+        Jawaban Anda: <span class="${isCorrect ? 'r-correct-ans' : 'r-wrong-ans'}">${answers[i] !== null ? keys[answers[i]] + '. ' + q.opts[answers[i]] : 'Tidak dijawab'}</span><br>
+        ${!isCorrect ? `Jawaban Benar: <span class="r-correct-ans">${keys[q.ans]}. ${q.opts[q.ans]}</span>` : ''}
+      </div>`;
+    rev.appendChild(div);
+  });
+}
+
+function toggleReview() {
+  const sec = document.getElementById('review-section');
+  sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+}
+
+// ─── PDF DOWNLOAD ─────────────────────────────────────────────────────────────
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  let benar = 0;
+  answers.forEach((a, i) => { if (a === questions[i].ans) benar++; });
+  const nilai = Math.round((benar / questions.length) * 100);
+  const salah = questions.length - benar;
+  const keys = ['A','B','C','D'];
+
+  let grade;
+  if (nilai >= 90) grade = 'A — Sangat Memuaskan';
+  else if (nilai >= 80) grade = 'B — Baik';
+  else if (nilai >= 70) grade = 'C — Cukup';
+  else if (nilai >= 60) grade = 'D — Kurang';
+  else grade = 'E — Tidak Lulus';
+
+  const W = 210, M = 20;
+
+  // ── Page 1: Cover & Score ──
+  // Header bar
+  doc.setFillColor(10, 22, 40);
+  doc.rect(0, 0, W, 297, 'F');
+  doc.setFillColor(13, 32, 68);
+  doc.rect(0, 0, W, 55, 'F');
+
+  doc.setTextColor(0, 212, 255);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text('UNIVERSITAS BINA SARANA INFORMATIKA', W/2, 14, { align: 'center' });
+
+  doc.setTextColor(240, 244, 255);
+  doc.setFontSize(16);
+  doc.text('HASIL KUIS MOBILE COMMERCE', W/2, 26, { align: 'center' });
+
+  doc.setTextColor(180, 200, 230);
+  doc.setFontSize(10);
+  doc.text('Arsitektur Mobile Web untuk M-Commerce — Pertemuan ke-4', W/2, 35, { align: 'center' });
+
+  doc.setTextColor(136, 153, 187);
+  doc.setFontSize(8);
+  doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')}`, W/2, 43, { align: 'center' });
+
+  // Score circle (approximated)
+  const cx = W/2, cy = 100, r = 28;
+  doc.setDrawColor(0, 212, 255);
+  doc.setLineWidth(3);
+  doc.circle(cx, cy, r, 'S');
+  doc.setTextColor(240, 244, 255);
+  doc.setFontSize(28);
+  doc.setFont('helvetica', 'bold');
+  doc.text(String(nilai), cx, cy + 5, { align: 'center' });
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(136, 153, 187);
+  doc.text('NILAI', cx, cy + 12, { align: 'center' });
+
+  // Grade
+  doc.setFontSize(14);
+  doc.setTextColor(0, 212, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.text(grade, W/2, 140, { align: 'center' });
+
+  // Stats row
+  const statY = 155;
+  const boxes = [
+    { label: 'Soal Benar', val: String(benar), col: [0,230,118] },
+    { label: 'Soal Salah', val: String(salah), col: [255,68,68] },
+    { label: 'Persentase', val: nilai + '%', col: [0,212,255] }
+  ];
+  boxes.forEach((b, i) => {
+    const bx = M + i * 58;
+    doc.setFillColor(20, 40, 70);
+    doc.roundedRect(bx, statY, 54, 24, 3, 3, 'F');
+    doc.setTextColor(...b.col);
+    doc.setFontSize(16);
+    doc.setFont('helvetica', 'bold');
+    doc.text(b.val, bx + 27, statY + 12, { align: 'center' });
+    doc.setTextColor(136, 153, 187);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text(b.label, bx + 27, statY + 19, { align: 'center' });
+  });
+
+  // Identity box
+  const idY = 190;
+  doc.setFillColor(15, 30, 60);
+  doc.roundedRect(M, idY, W - 2*M, 50, 3, 3, 'F');
+  doc.setDrawColor(0, 212, 255);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(M, idY, W - 2*M, 50, 3, 3, 'S');
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(0, 212, 255);
+  doc.text('IDENTITAS PESERTA', M + 6, idY + 9);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(136, 153, 187);
+  const idData = [
+    ['Nama Lengkap', identity.nama],
+    ['NIM', identity.nim],
+    ['Kelas', identity.kelas],
+    ['Tanggal Kuis', identity.tanggal],
+    ['Mata Kuliah', 'Mobile Commerce — Pertemuan ke-4']
+  ];
+  idData.forEach(([k, v], i) => {
+    const iy = idY + 17 + i * 6;
+    doc.setTextColor(136, 153, 187);
+    doc.text(k + ':', M + 6, iy);
+    doc.setTextColor(220, 230, 255);
+    doc.text(v || '-', M + 50, iy);
+  });
+
+  // Footer p1
+  doc.setTextColor(60, 80, 120);
+  doc.setFontSize(7);
+  doc.text('Dokumen ini digenerate otomatis oleh Sistem Kuis BSI — Mobile Commerce', W/2, 288, { align: 'center' });
+
+  // ── Page 2+: Detail Answers ──
+  doc.addPage();
+  doc.setFillColor(10, 22, 40);
+  doc.rect(0, 0, W, 297, 'F');
+
+  let y = 20;
+  doc.setFillColor(13, 32, 68);
+  doc.rect(0, 0, W, 16, 'F');
+  doc.setTextColor(0, 212, 255);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text('DETAIL JAWABAN', W/2, 10, { align: 'center' });
+
+  y = 22;
+  questions.forEach((q, i) => {
+    const isCorrect = answers[i] === q.ans;
+    const userAns = answers[i] !== null ? `${keys[answers[i]]}. ${q.opts[answers[i]]}` : 'Tidak dijawab';
+    const correctAns = `${keys[q.ans]}. ${q.opts[q.ans]}`;
+
+    // Estimate height
+    const qLines = doc.splitTextToSize(`${i+1}. ${q.q}`, W - 2*M - 10);
+    const uLines = doc.splitTextToSize(userAns, W - 2*M - 14);
+    const cLines = isCorrect ? [] : doc.splitTextToSize(correctAns, W - 2*M - 14);
+    const boxH = 8 + qLines.length * 4.5 + uLines.length * 4 + (isCorrect ? 0 : cLines.length * 4) + 4;
+
+    if (y + boxH > 282) {
+      doc.addPage();
+      doc.setFillColor(10, 22, 40);
+      doc.rect(0, 0, W, 297, 'F');
+      y = 14;
+    }
+
+    doc.setFillColor(isCorrect ? 15 : 30, isCorrect ? 35 : 15, isCorrect ? 20 : 15);
+    doc.roundedRect(M, y, W - 2*M, boxH, 2, 2, 'F');
+    doc.setDrawColor(...(isCorrect ? [0, 180, 80] : [180, 40, 40]));
+    doc.setLineWidth(0.3);
+    doc.roundedRect(M, y, W - 2*M, boxH, 2, 2, 'S');
+
+    // Status badge
+    doc.setFillColor(...(isCorrect ? [0, 180, 80] : [180, 40, 40]));
+    doc.roundedRect(M + 2, y + 2, 16, 5, 1, 1, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(5.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(isCorrect ? '  BENAR' : '  SALAH', M + 3, y + 5.5);
+
+    // Question
+    doc.setTextColor(220, 230, 255);
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(qLines, M + 6, y + 10);
+
+    let ty = y + 10 + qLines.length * 4.5;
+
+    // User answer
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100, 130, 160);
+    doc.text('Jawaban Anda:', M + 6, ty);
+    doc.setTextColor(...(isCorrect ? [0, 200, 100] : [220, 80, 80]));
+    doc.text(uLines, M + 14, ty + 4);
+    ty += 4 + uLines.length * 4;
+
+    // Correct answer (if wrong)
+    if (!isCorrect) {
+      doc.setTextColor(100, 130, 160);
+      doc.text('Jawaban Benar:', M + 6, ty);
+      doc.setTextColor(0, 200, 100);
+      doc.text(cLines, M + 14, ty + 4);
+      ty += 4 + cLines.length * 4;
+    }
+
+    y += boxH + 3;
+  });
+
+  // Footer last page
+  doc.setTextColor(60, 80, 120);
+  doc.setFontSize(7);
+  doc.text('Dokumen ini digenerate otomatis oleh Sistem Kuis BSI — Mobile Commerce', W/2, 292, { align: 'center' });
+
+  const filename = `Hasil_Kuis_MCommerce_${identity.nim}_${identity.nama.replace(/\s+/g,'_')}.pdf`;
+  doc.save(filename);
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+</script>
+</body>
+</html>
